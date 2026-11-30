@@ -3,7 +3,8 @@ namespace Payalo.Sample.Web.Integration;
 // Maps the documented async transaction error codes (returned in callbacks and on the
 // status endpoint) to user-friendly explanations.
 //
-// Source of truth: docs/merchant-gateway/v2/async-errors.md.
+// Source of truth: the "Async Transaction Errors" page of the Payalo documentation,
+// https://docs.payalo.com/api-reference/error-codes/async-transaction-errors/
 // Anything not in this dictionary falls back to the gateway's own `errorMessage`.
 // New codes may be added in future — treat unknown codes as not-retryable and surface
 // a generic error rather than failing open.
@@ -53,6 +54,7 @@ public static class PayaloErrorMessages
         // Merchant-side failures.
         ["merchant_disabled"]                  = "The brand has been disabled. Contact your account manager.",
         ["merchant_insufficient_funds"]        = "The merchant float used for pay-outs has insufficient balance.",
+        ["merchant_account_overflow"]          = "The merchant's provider account has reached its allowed balance limit, so the deposit was rejected. A retry may work once the account balance is below the limit.",
         ["merchant_limit_exceeded"]            = "The merchant has hit a configured limit.",
         ["merchant_invalid_credentials"]       = "The merchant credentials at the provider are invalid.",
         ["merchant_cancelled_by_risk"]         = "A risk rule cancelled this transaction.",
@@ -61,7 +63,9 @@ public static class PayaloErrorMessages
 
         // Gateway and lifecycle.
         ["transaction_expired"]                = "The gateway-side timeout fired. The transaction was auto-marked failed.",
-        ["transaction_not_found"]              = "The provider did not find the transaction.",
+        ["transaction_not_found"]              = "The transaction was not found.",
+        ["transaction_another_in_progress"]    = "The transaction was rejected because another transaction is already being processed.",
+        ["refund_exceeds_balance"]             = "The refund amount is more than the amount left to refund on the payment. Check the earlier refunds of this payment first. If some amount is left, send a new refund with a smaller amount and a new `merchantReference`.",
         ["gateway_too_many_requests"]          = "The gateway rate-limited the request. Back off and retry.",
         ["hpp_open_timeout"]                   = "The hosted payment page session was created but never opened in time.",
         ["transaction_placement_expired"]      = "Payalo did not send the payment to a provider in time, so no provider was contacted. If Payment Status shows this code with `completedAt` null, the answer may not be final yet: wait a minute and read the status again before you start a new payment for the same order.",
