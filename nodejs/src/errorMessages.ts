@@ -22,7 +22,7 @@ const messages: Record<string, string> = {
   provider_unavailable: "The provider's system was down or unreachable.",
   provider_timeout: "The provider didn't respond within the gateway's wait window.",
   provider_noresponse_from_method: "The specific payment method didn't return a status.",
-  provider_connection_error: "Network-level error contacting the provider.",
+  provider_connection_error: "Payalo could not reach the provider, or Payalo failed before it sent the payment.",
   provider_too_many_requests: "The provider rate-limited us. Back off and retry.",
   provider_bad_request: "The provider rejected the request shape — usually a configuration mismatch.",
   provider_wrong_configuration: "The provider returned a configuration error.",
