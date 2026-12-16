@@ -23,7 +23,7 @@
         <hr />
         <small class="text-muted">
             @PayaloErrorMessages.Describe(Exception.SpecificCode,
-                fallback: PayaloErrorMessages.Describe(Exception.ErrorCode, fallback: "Check the request body and try again."))
+                fallback: PayaloErrorMessages.Describe(Exception.ErrorCode, fallback: NoCodeHint(Exception)))
         </small>
 
         @if (IsCreate && Exception.IsRetryable)
@@ -56,4 +56,12 @@
 
     // The merchantReference that the user just submitted. The form already shows the next one.
     [Parameter] public string? SubmittedReference { get; set; }
+
+    // A 401 or a 503 from the API key check has no body, so there is no code to describe.
+    private static string NoCodeHint(PayaloApiException exception) => (int)exception.StatusCode switch
+    {
+        401 => "Check the API key and try again.",
+        503 => "The gateway could not check the API key. Send the request again after a short wait.",
+        _ => "Check the request body and try again."
+    };
 }

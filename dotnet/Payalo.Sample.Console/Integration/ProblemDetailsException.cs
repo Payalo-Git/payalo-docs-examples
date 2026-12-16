@@ -5,8 +5,11 @@ namespace Payalo.Sample.Console.Integration;
 
 // Thrown by PayaloClient when the gateway returns a non-2xx response.
 //
-// The gateway uses RFC 7807 Problem Details (application/problem+json) for all errors,
-// so we surface the structured payload to callers instead of a bare HttpRequestException.
+// Most gateway errors carry an RFC 7807 Problem Details body (application/problem+json),
+// so we pass the structured payload to callers instead of a bare HttpRequestException.
+// Some errors have no body at all: a 401, a 503 when the gateway cannot check the API key,
+// and a 404 or 405 from an address that matches no route. Then Problem is null, so branch
+// on StatusCode.
 // We also capture the W3C `traceparent` header so support tickets can quote a single
 // correlation token that the gateway team can grep for.
 public sealed class PayaloApiException : Exception
